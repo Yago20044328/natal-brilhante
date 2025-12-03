@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Natal Brilhante — Checkout</title>
+
+<style>
+  body { margin:0; font-family:Arial; background:#f5f5f5; }
+  .container {
+    max-width:900px; margin:20px auto; background:#fff;
+    border-radius:12px; padding:20px; box-shadow:0 4px 18px rgba(0,0,0,0.1);
+  }
+  h1 { text-align:center; color:#d62828; }
+  .gallery { display:flex; gap:10px; margin-bottom:20px; }
+  .gallery img { width:32%; border-radius:8px; }
+
+  .section-title {
+    font-size:20px; font-weight:700; margin-top:20px; color:#333;
+  }
+
+  label { margin-top:10px; font-weight:600; display:block; }
+  input, select {
+    width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-top:5px;
+  }
+
+  .model-box { 
+    display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; 
+  }
+
+  .model {
+    border:1px solid #d1d1d1;
+    padding:10px 12px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+
+  .model.active {
+    background:#d62828;
+    color:#fff;
+    border-color:#a31212;
+  }
+
+  .btn {
+    width:100%; background:#d62828; margin-top:20px;
+    padding:14px; border:none; border-radius:10px;
+    color:#fff; font-size:18px; font-weight:600; cursor:pointer;
+  }
+
+  .btn.whatsapp{
+    background:#25D366;
+  }
+
+  #pixBox {
+    margin-top:20px; padding:12px;
+    border-radius:10px; background:#f1f1f1; display:none;
+  }
+
+  #successScreen {
+    display:none; text-align:center; padding:40px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>NATAL BRILHANTE — Checkout</h1>
+
+  <!-- GALERIA -->
+  <div class="gallery">
+    <img src="https://i.imgur.com/9u8Rj8q.jpg">
+    <img src="https://i.imgur.com/8zchRgT.jpg">
+    <img src="https://i.imgur.com/tIlpLkA.jpg">
+  </div>
+
+  <!-- MODELOS -->
+  <div class="section-title">Escolha o modelo:</div>
+  <div class="model-box">
+    <div class="model active" data-name="Tradicional 1.5m" data-price="299">Tradicional — R$299</div>
+    <div class="model" data-name="Premium 2.0m" data-price="399">Premium — R$399</div>
+    <div class="model" data-name="Luxo 2.5m" data-price="549">Luxo — R$549</div>
+  </div>
+
+  <label>Quantidade</label>
+  <input type="number" id="qty" min="1" value="1" />
+
+  <label>CEP</label>
+  <input type="text" id="cep" placeholder="00000-000" />
+
+  <button class="btn" onclick="calcularFrete()">Calcular Frete</button>
+
+  <div id="freteInfo" style="margin-top:10px; font-weight:600;"></div>
+
+  <div class="section-title">Dados do cliente</div>
+
+  <label>Nome</label>
+  <input type="text" id="nome" placeholder="Seu nome" />
+
+  <label>CPF</label>
+  <input type="text" id="cpf" placeholder="000.000.000-00" />
+
+  <label>Endereço</label>
+  <input type="text" id="end" placeholder="Rua, número, bairro" />
+
+  <label>Forma de pagamento</label>
+  <select id="pagamento">
+    <option value="pix">PIX</option>
+    <option value="cartao">Cartão</option>
+    <option value="boleto">Boleto</option>
+  </select>
+
+  <div id="pixBox">
+    <b>Chave PIX para pagamento:</b><br><br>
+    <div style="background:#fff;padding:10px;border-radius:8px;border:1px solid #ccc;">
+      natalbrilhante@pix.com.br
+    </div>
+  </div>
+
+  <button class="btn" onclick="finalizar()">Finalizar Pedido</button>
+
+  <button class="btn whatsapp" onclick="enviarWhatsapp()">Enviar no WhatsApp</button>
+
+
+  <div id="successScreen">
+    <h2>🎄 Pedido realizado com sucesso!</h2>
+    <p>A equipe Natal Brilhante agradece sua compra!</p>
+  </div>
+
+</div>
+
+<script>
+  // Seleção de modelo
+  const models = document.querySelectorAll(".model");
+  let modelSelecionado = "Tradicional 1.5m";
+  let precoSelecionado = 299;
+
+  models.forEach(m => {
+    m.onclick = () => {
+      models.forEach(x => x.classList.remove("active"));
+      m.classList.add("active");
+      modelSelecionado = m.dataset.name;
+      precoSelecionado = Number(m.dataset.price);
+    };
+  });
+
+  // Frete
+  function calcularFrete(){
+    let cep = document.getElementById("cep").value;
+    if(!cep){
+      alert("Digite o CEP!");
+      return;
+    }
+
+    // cálculo simples
+    let frete = 19.90;
+    if(cep.startsWith("07")) frete = 12.90; // Exemplo Guarulhos
+    if(cep.startsWith("01")) frete = 9.90;  // Exemplo SP
+
+    document.getElementById("freteInfo").innerHTML =
+      "Frete estimado: R$ " + frete.toFixed(2).replace(".", ",");
+  }
+
+  // Pagamento PIX
+  document.getElementById("pagamento").onchange = function(){
+    document.getElementById("pixBox").style.display =
+      this.value === "pix" ? "block" : "none";
+  };
+
+  // Finalizar
+  function finalizar(){
+    document.querySelector(".container").innerHTML = `
+      <div style="text-align:center;padding:40px">
+        <h2>🎄 Pedido Finalizado!</h2>
+        <p>Obrigado por comprar na <b>Natal Brilhante</b>.</p>
+        <p>Seu pedido será processado.</p>
+      </div>`;
+  }
+
+  // WhatsApp
+  function enviarWhatsapp(){
+    let nome = document.getElementById("nome").value;
+    let end = document.getElementById("end").value;
+    let quantidade = document.getElementById("qty").value;
+
+    let msg = `Olá! Quero finalizar meu pedido:%0A
+Modelo: ${modelSelecionado}%0A
+Quantidade: ${quantidade}%0A
+Nome: ${nome}%0A
+Endereço: ${end}%0A`;
+
+    window.open(`https://wa.me/5511999999999?text=${msg}`, "_blank");
+  }
+</script>
+
+</body>
+</html>
